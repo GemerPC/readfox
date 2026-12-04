@@ -3710,7 +3710,7 @@ function renderFlashcards(){
             ${item.example ? `
               <div class="fc-example-row">
                 <div class="fc-example">${highlightInSentence(item.example, item.key)}</div>
-                <button class="tt-speak tt-speak-sm" id="pSpeakEx" aria-label="Прочитать" title="Прочитать">${SOUND_ICON}</button>
+                <button class="btn fc-listen" type="button" id="pSpeakEx">${SOUND_ICON}<span>Прослушать предложение</span></button>
               </div>
             ` : ""}
           </div>

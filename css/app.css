@@ -433,7 +433,9 @@ input.settings-range{width:100%;cursor:pointer}
 .fc-context-ru{max-width:380px;font:italic calc(14px*var(--font-scale))/1.5 var(--serif);color:var(--ink-soft)}
 .fc-context-ru.loading,.fc-context-back.loading{font-style:italic;color:var(--ink-muted)}
 .fc-ipa{font-size:calc(16px*var(--font-scale));font-weight:500;color:var(--accent-ink)}
-.fc-example-row{display:flex;align-items:flex-start;gap:6px;max-width:380px}
+.fc-example-row{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:380px;text-align:center}
+.fc-listen{min-height:56px;max-width:100%;padding:12px 24px;font-size:16px}
+.fc-listen svg{width:24px;height:24px;flex-shrink:0}
 .fc-example{flex:1;font:italic calc(16px*var(--font-scale))/1.6 var(--serif);color:var(--ink-soft)}
 .fc-context-back{max-width:380px;padding-top:14px;border-top:1px solid var(--line);font:calc(16px*var(--font-scale))/1.55 var(--serif)}
 .practice-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:14px}
