@@ -78,7 +78,7 @@
         <h1 id="continueTitle">Первые слова</h1>
         <p class="continue-meta" id="continueMeta">6 заданий · 5 минут</p>
       </div>
-      <button class="btn primary-cta" id="continueLesson">Продолжить учиться</button>
+      <div class="reading-actions"><button class="btn primary-cta" id="quickRead">Прочитать текст за 2 минуты</button><button class="btn secondary" id="continueLesson">Продолжить учиться</button></div>
     </div>
 
     <div class="route-heading"><h2>Маршрут</h2><span class="course-progress"><span id="courseProgress">0 из 20 уроков пройдено</span> · <b id="coursePercent">0%</b></span></div>
@@ -92,7 +92,7 @@
 
   <aside class="dashboard-aside" aria-label="Прогресс и задания">
     <section class="side-card daily-card">
-      <div class="card-heading"><h2>Цель на сегодня</h2><span class="daily-count"><b id="dailyXp">0</b> / <b id="dailyGoal">30</b> XP</span></div>
+      <div class="card-heading"><h2 id="todayReading">Сегодня</h2><span class="daily-count"><b id="dailyXp">0</b> / <b id="dailyGoal">30</b> XP</span></div>
       <div class="progress-track"><span id="dailyBar"></span></div>
       <div id="weekActivity" class="week-activity"></div>
       <button class="text-action" data-open-view="profile">Настроить цель <span>›</span></button>
@@ -128,7 +128,7 @@
     <button type="button" data-library-view="mine" role="tab" aria-selected="false">Мои тексты <span id="myTextsCount">0</span></button>
     <button type="button" data-library-view="archive" role="tab" aria-selected="false">Архив <span id="archiveCount">0</span></button>
   </div>
-  <div class="library-filters"><label class="library-search"><span>Поиск</span><input id="librarySearch" type="search" placeholder="Название или тема…"></label><label class="library-level"><span>Уровень</span><select id="libraryLevel"><option value="all">Все</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label></div>
+  <div class="library-filters"><label class="library-search"><span>Поиск</span><input id="librarySearch" type="search" placeholder="Название или тема…"></label><label class="library-level"><span>Уровень</span><select id="libraryLevel"><option value="all">Все</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label><button class="btn" id="libraryCreate">Создать текст</button></div>
   <p id="libraryNoResults" class="hidden" role="status">Ничего не найдено. Попробуй другую тему или уровень.</p>
   <div class="library-grid" id="libraryGrid"></div>
   <div id="customFormWrap" class="hidden"></div>
@@ -156,7 +156,7 @@
     <div class="reader-prep-track" aria-hidden="true"><span id="readerPrepBar"></span></div>
   </div>
   <div class="reader-body" id="readerBody"></div>
-  <div class="reader-finish">
+  <div class="reader-finish"><button class="btn" id="finishRead">Я прочитал</button><button class="btn hidden" id="nextRead">Следующий текст</button>
     <button class="btn secondary" id="archiveTextBtn" type="button">Добавить в архив</button>
   </div>
   <div class="reader-legend">

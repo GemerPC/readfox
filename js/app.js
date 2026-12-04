@@ -561,6 +561,7 @@ let state = {
   userWords:{},
   customTexts:[],
   readTextIds:[],
+  readingDates:{},
   archivedTextIds:[],
   readerCaches:{},
   contextTranslationVersion:CONTEXT_TRANSLATION_VERSION,
@@ -783,6 +784,7 @@ async function loadState(){
       migrateAiContextTranslations(state.userWords, parsed.contextTranslationVersion);
       state.contextTranslationVersion = CONTEXT_TRANSLATION_VERSION;
       state.customTexts = parsed.customTexts || [];
+      state.readingDates = parsed.readingDates || {};
       state.readTextIds = parsed.readTextIds || [];
       state.archivedTextIds = Array.isArray(parsed.archivedTextIds) ? parsed.archivedTextIds : [];
       state.readerCaches = normalizeReaderCaches(parsed.readerCaches);
@@ -936,6 +938,7 @@ function stateFromBackup(data){
     userWords,
     customTexts,
     readTextIds,
+    readingDates:source.readingDates || {},
     archivedTextIds,
     readerCaches:normalizeReaderCaches(source.readerCaches, validIds),
     contextTranslationVersion:CONTEXT_TRANSLATION_VERSION,
@@ -1171,6 +1174,11 @@ function showView(name){
    СТАТИСТИКА
    ============================================================ */
 function updateStatsUI(){
+  const today = new Date().toDateString();
+  const isToday = timestamp=>new Date(timestamp).toDateString()===today;
+  const texts = Object.values(state.readingDates || {}).filter(isToday).length;
+  const words = Object.values(state.userWords).filter(w=>isToday(w.addedAt)).length;
+  document.getElementById("todayReading").textContent = `Сегодня · текстов: ${texts} · новых слов: ${words}`;
   const vals = Object.values(state.userWords);
   const learning = vals.filter(v=>v.status==="learning").length;
   const known = vals.filter(v=>v.status==="known").length;
@@ -1744,13 +1752,14 @@ function toggleCustomForm(forceOpen = false){
         <div class="generator-fields" id="generatorInputFields">
           <div id="generatorTopicField">
             <label for="generatorTopic">Тема</label>
+            <div class="topic-options">${["Первый день в школе","Поездка к морю","В кафе"].map(topic=>`<button type="button" class="btn secondary" data-topic="${topic}">${topic}</button>`).join("")}</div>
             <input id="generatorTopic" type="text" maxlength="120" placeholder="Например: поездка к морю или путешествие во времени">
           </div>
           <div>
             <label for="generatorLevel">Уровень</label>
             <select id="generatorLevel">
               <option value="beginner">A1–A2</option>
-              <option value="intermediate" selected>B1</option>
+              <option value="intermediate">B1</option>
               <option value="advanced">B2</option>
             </select>
           </div>
@@ -1800,6 +1809,13 @@ function toggleCustomForm(forceOpen = false){
         </div>
       </div>
     </div>`;
+  const level = window.ReadFoxAcademy?.getLevel() || "A1";
+  document.getElementById("generatorLevel").value = level==="B1" ? "intermediate" : ["A1","A2"].includes(level) ? "beginner" : "advanced";
+  wrap.querySelectorAll("[data-topic]").forEach(button=>button.onclick=()=>{
+    const input = document.getElementById("generatorTopic");
+    input.value = button.dataset.topic;
+    input.focus();
+  });
   document.getElementById("customCancel").addEventListener("click", closeCustomForm);
   let currentGeneratorSource = "local";
   let currentGeneratorMode = "topic";
@@ -1965,10 +1981,9 @@ function openText(text){
     missing:0,
     error:""
   };
-  if(!state.readTextIds.includes(text.id)){
-    state.readTextIds.push(text.id);
-    saveState();
-  }
+  const completed = state.readTextIds.includes(text.id);
+  document.getElementById("finishRead").classList.toggle("hidden", completed);
+  document.getElementById("nextRead").classList.toggle("hidden", !completed);
   document.getElementById("navReader").classList.remove("hidden");
   document.getElementById("navReader").textContent = "Чтение";
   document.getElementById("readerTitle").textContent = text.title;
@@ -2027,7 +2042,7 @@ function updateReaderProgress(){
     if(state.userWords[k] && state.userWords[k].status==="known") known++;
   });
   document.getElementById("readerProgress").textContent =
-    keys.size ? `Изучено ${known} из ${keys.size} слов в этом тексте` : "";
+    keys.size ? `Изучено ${known} из ${keys.size} уникальных слов в этом тексте` : "";
 }
 
 function syncReaderInteractionState(){
@@ -4032,6 +4047,25 @@ function wireGlobalEvents(){
 
   document.getElementById("readerBack").addEventListener("click", ()=>showView("library"));
   document.getElementById("readerPrepRetry").addEventListener("click", retryReaderPreparation);
+  document.getElementById("quickRead").onclick = ()=>openText(allTexts().find(t=>t.id==="era-first-day") || allTexts()[0]);
+  document.getElementById("libraryCreate").onclick = ()=>toggleCustomForm(true);
+  document.getElementById("finishRead").onclick = ()=>{
+    if(!currentText || state.readTextIds.includes(currentText.id)) return;
+    state.readTextIds.push(currentText.id);
+    state.readingDates[currentText.id] = Date.now();
+    saveState();
+    updateStatsUI();
+    document.getElementById("finishRead").classList.add("hidden");
+    const next = document.getElementById("nextRead");
+    next.classList.remove("hidden");
+    next.focus();
+  };
+  document.getElementById("nextRead").onclick = ()=>{
+    const texts = allTexts().filter(t=>t.id!==currentText.id && !state.archivedTextIds.includes(t.id));
+    const next = texts.find(t=>!state.readTextIds.includes(t.id)) || texts[0];
+    if(next) { openText(next); window.scrollTo(0,0); }
+    else showView("library");
+  };
   document.getElementById("archiveTextBtn").addEventListener("click", toggleCurrentTextArchive);
   document.getElementById("fontDecrease").addEventListener("click", ()=>changeFontSize(-FONT_STEP));
   document.getElementById("fontIncrease").addEventListener("click", ()=>changeFontSize(FONT_STEP));

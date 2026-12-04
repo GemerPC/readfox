@@ -1314,3 +1314,9 @@ body.dual-active footer{display:none}
  .dual-actions .dialogue-primary,.dual-actions .dual-secondary{flex-basis:100%;max-width:none}
  .dialogue-start-row .dialogue-start,.dialogue-start-row .dialogue-dual-start,.dialogue-start-row .dialogue-primary{flex:1 1 100%}
 }
+
+.reading-actions,.topic-options,.reader-finish{display:flex;flex-wrap:wrap;gap:8px}
+.reading-actions{align-items:center}
+.topic-options{margin:6px 0}
+#quizSpeak,button[data-action="say-word"],button[data-action="say-sentence"]{min-width:52px;min-height:52px}
+#quizSpeak svg,button[data-action="say-word"] svg,button[data-action="say-sentence"] svg{width:24px;height:24px}
