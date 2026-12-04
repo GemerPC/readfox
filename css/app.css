@@ -1322,3 +1322,10 @@ body.dual-active footer{display:none}
 .topic-options{margin:6px 0}
 #quizSpeak,button[data-action="say-word"],button[data-action="say-sentence"]{min-width:52px;min-height:52px}
 #quizSpeak svg,button[data-action="say-word"] svg,button[data-action="say-sentence"] svg{width:24px;height:24px}
+
+.continue-card #continueLesson{background:#242424;color:#fff;border-color:#909090}
+.continue-card #continueLesson:hover{background:#383838;color:#fff}
+.continue-card #continueLesson:focus-visible{background:#303030;color:#fff;outline:3px solid #ff9638;outline-offset:3px}
+#resumeRead{margin-bottom:14px}
+#readerTip{max-width:820px;margin:12px auto;color:var(--ink-soft)}
+.voice-listen-actions{flex-wrap:wrap}

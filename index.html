@@ -47,7 +47,7 @@
     <button data-view="reader" id="navReader" class="hidden">Чтение</button>
   </nav>
   <div class="sidebar-bottom">
-    <button class="sidebar-profile" data-open-view="profile"><span class="profile-avatar">Я</span><span><strong>Мой прогресс</strong><small id="sidebarLevel">Уровень 1</small></span></button>
+    <button class="sidebar-profile" data-open-view="profile"><span class="profile-avatar">Я</span><span><strong>Мой прогресс</strong><small id="sidebarLevel">Уровень в приложении: 1</small></span></button>
   </div>
 </aside>
 
@@ -85,7 +85,7 @@
     <div id="learningPath" class="learning-path"></div>
 
     <div class="quick-practice-grid">
-      <button class="quick-practice" id="quickReview"><span class="quick-icon"><svg class="icon"><use href="#i-repeat"/></svg></span><span class="quick-copy"><strong>Повторение</strong><span><b id="reviewCount">0</b> слов к повторению</span></span><svg class="icon quick-arrow"><use href="#i-arrow"/></svg></button>
+      <button class="quick-practice" id="quickReview"><span class="quick-icon"><svg class="icon"><use href="#i-repeat"/></svg></span><span class="quick-copy"><strong>Повторение</strong><span><span id="reviewCount">0 слов</span> к повторению</span></span><svg class="icon quick-arrow"><use href="#i-arrow"/></svg></button>
       <button class="quick-practice" data-open-view="speaking"><span class="quick-icon"><svg class="icon"><use href="#i-mic"/></svg></span><span class="quick-copy"><strong>Говорение</strong><span>Скажи слова вслух</span></span><svg class="icon quick-arrow"><use href="#i-arrow"/></svg></button>
     </div>
   </div>
@@ -113,7 +113,11 @@
 
 <section class="view hidden" data-view="dialogue"><div id="dialogueContent"></div></section>
 <section class="view hidden" data-view="speaking"><div id="speakingContent"></div></section>
-<section class="view hidden" data-view="profile"><div class="section-head"><h1>Достижения</h1><p>Твой прогресс и цели.</p></div><div id="profileContent"></div><div class="hidden" id="weeklyActivity"></div></section>
+<section class="view hidden" data-view="profile"><div class="section-head"><h1>Достижения</h1><p>Твой прогресс и цели.</p></div><div id="profileContent"></div><div class="dict-tools">
+    <button class="btn secondary" id="exportBtn">Скачать прогресс</button>
+    <button class="btn secondary" id="importBtn">Восстановить прогресс</button>
+    <input type="file" id="importFile" accept="application/json" class="hidden">
+  </div><div class="hidden" id="weeklyActivity"></div></section>
 
 <section data-view="library" class="view hidden">
   <div class="section-head"><h1>Библиотека</h1><p>Нажимай на слова в тексте, чтобы увидеть перевод и собрать личный словарь.</p></div>
@@ -128,7 +132,7 @@
     <button type="button" data-library-view="mine" role="tab" aria-selected="false">Мои тексты <span id="myTextsCount">0</span></button>
     <button type="button" data-library-view="archive" role="tab" aria-selected="false">Архив <span id="archiveCount">0</span></button>
   </div>
-  <div class="library-filters"><label class="library-search"><span>Поиск</span><input id="librarySearch" type="search" placeholder="Название или тема…"></label><label class="library-level"><span>Уровень</span><select id="libraryLevel"><option value="all">Все</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label><button class="btn" id="libraryCreate">Создать текст</button></div>
+  <button class="btn secondary hidden" id="resumeRead"></button><div class="library-filters"><label class="library-search"><span>Поиск</span><input id="librarySearch" type="search" placeholder="Название или тема…"></label><label class="library-level"><span>Уровень</span><select id="libraryLevel"><option value="all">Все</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label><button class="btn" id="libraryCreate">Создать текст</button></div>
   <p id="libraryNoResults" class="hidden" role="status">Ничего не найдено. Попробуй другую тему или уровень.</p>
   <div class="library-grid" id="libraryGrid"></div>
   <div id="customFormWrap" class="hidden"></div>
@@ -155,7 +159,7 @@
     </div>
     <div class="reader-prep-track" aria-hidden="true"><span id="readerPrepBar"></span></div>
   </div>
-  <div class="reader-body" id="readerBody"></div>
+  <p id="readerTip" class="hidden">Нажми на английское слово, чтобы увидеть его перевод и перевод всего предложения.</p><div class="reader-body" id="readerBody"></div>
   <div class="reader-finish"><button class="btn" id="finishRead">Я прочитал</button><button class="btn hidden" id="nextRead">Следующий текст</button>
     <button class="btn secondary" id="archiveTextBtn" type="button">Добавить в архив</button>
   </div>
@@ -168,11 +172,7 @@
 
 <section data-view="dictionary" class="view hidden">
   <div class="section-head"><h1>Мой словарь</h1><p>Слова, которые ты встретил во время чтения.</p></div>
-  <div class="dict-tools">
-    <button class="btn secondary" id="exportBtn">Скачать прогресс</button>
-    <button class="btn secondary" id="importBtn">Восстановить прогресс</button>
-    <input type="file" id="importFile" accept="application/json" class="hidden">
-  </div>
+  <div class="dict-tools"><button class="btn" id="dictionaryReview"></button></div>
   <div class="dict-tabs">
     <button data-filter="all" class="active">Все</button>
     <button data-filter="learning">В изучении</button>

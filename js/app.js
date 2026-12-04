@@ -562,6 +562,8 @@ let state = {
   customTexts:[],
   readTextIds:[],
   readingDates:{},
+  unfinished:[],
+  readerTipSeen:false,
   archivedTextIds:[],
   readerCaches:{},
   contextTranslationVersion:CONTEXT_TRANSLATION_VERSION,
@@ -784,6 +786,8 @@ async function loadState(){
       migrateAiContextTranslations(state.userWords, parsed.contextTranslationVersion);
       state.contextTranslationVersion = CONTEXT_TRANSLATION_VERSION;
       state.customTexts = parsed.customTexts || [];
+      state.unfinished = Array.isArray(parsed.unfinished) ? parsed.unfinished : [];
+      state.readerTipSeen = parsed.readerTipSeen === true;
       state.readingDates = parsed.readingDates || {};
       state.readTextIds = parsed.readTextIds || [];
       state.archivedTextIds = Array.isArray(parsed.archivedTextIds) ? parsed.archivedTextIds : [];
@@ -938,6 +942,8 @@ function stateFromBackup(data){
     userWords,
     customTexts,
     readTextIds,
+    unfinished:Array.isArray(source.unfinished) ? source.unfinished : [],
+    readerTipSeen:source.readerTipSeen === true,
     readingDates:source.readingDates || {},
     archivedTextIds,
     readerCaches:normalizeReaderCaches(source.readerCaches, validIds),
@@ -1164,6 +1170,11 @@ function showView(name){
   document.querySelectorAll(".nav button[data-view]").forEach(b=>{
     b.classList.toggle("active", b.dataset.view===name); b.setAttribute("aria-current", b.dataset.view===name ? "page" : "false");
   });
+  if(name==="library"){
+    const text = resumableText(), button = document.getElementById("resumeRead");
+    button.classList.toggle("hidden", !text);
+    if(text) button.textContent = "Продолжить чтение · "+text.title;
+  }
   hideTooltip();
   stopReading();
   window.scrollTo({top:0, behavior:"auto"});
@@ -1966,7 +1977,18 @@ function toggleCustomForm(forceOpen = false){
 /* ============================================================
    ЧТЕНИЕ ТЕКСТА
    ============================================================ */
+function resumableText(){
+  return (state.unfinished || []).map(id=>allTexts().find(t=>t.id===id)).find(t=>t && !state.readTextIds.includes(t.id) && !state.archivedTextIds.includes(t.id));
+}
+function wordCountLabel(count){
+  const form = new Intl.PluralRules("ru").select(count);
+  return count+" "+({one:"слово",few:"слова"}[form] || "слов");
+}
 function openText(text){
+  document.getElementById("readerTip").classList.toggle("hidden", !!state.readerTipSeen);
+  state.readerTipSeen = true;
+  if(!state.readTextIds.includes(text.id)) state.unfinished = [text.id,...(state.unfinished || []).filter(id=>id!==text.id)];
+  saveState();
   currentText = text;
   readerPreparationSerial++;
   readerPreparation = {
@@ -3448,6 +3470,10 @@ function showPhraseTooltip(range, text, sentence){ if(LOCAL_ONLY) return showLoc
    МОЙ СЛОВАРЬ
    ============================================================ */
 function renderDictionary(){
+  const due = Object.values(state.userWords).filter(word=>isReviewDue(word)).length;
+  const review = document.getElementById("dictionaryReview");
+  review.disabled = !due;
+  review.textContent = due ? "Повторить "+wordCountLabel(due) : "На сегодня повторений нет";
   const content = document.getElementById("dictContent");
   let entries = Object.entries(state.userWords);
   if(currentFilter !== "all") entries = entries.filter(([,v])=>v.status===currentFilter);
@@ -4047,11 +4073,17 @@ function wireGlobalEvents(){
 
   document.getElementById("readerBack").addEventListener("click", ()=>showView("library"));
   document.getElementById("readerPrepRetry").addEventListener("click", retryReaderPreparation);
+  document.getElementById("resumeRead").onclick = ()=>{const text=resumableText(); if(text) openText(text);};
+  document.getElementById("dictionaryReview").onclick = ()=>{
+    showView("practice");
+    document.querySelector('[data-practice-mode="flashcards"]').click();
+  };
   document.getElementById("quickRead").onclick = ()=>openText(allTexts().find(t=>t.id==="era-first-day") || allTexts()[0]);
   document.getElementById("libraryCreate").onclick = ()=>toggleCustomForm(true);
   document.getElementById("finishRead").onclick = ()=>{
     if(!currentText || state.readTextIds.includes(currentText.id)) return;
     state.readTextIds.push(currentText.id);
+    state.unfinished = (state.unfinished || []).filter(id=>id!==currentText.id);
     state.readingDates[currentText.id] = Date.now();
     saveState();
     updateStatsUI();
@@ -4466,6 +4498,7 @@ function showLocalWordTooltip(anchor, token, forcedSentence, preset){
 window.ReadFoxBridge=Object.freeze({
   transcribe:(word,context)=>fetchTranscription(word,3500,context),
   getWords:()=>Object.entries(state.userWords).map(([key,word])=>({key,...word})),
+  wordCountLabel,
   getStats:()=>({learning:Object.values(state.userWords).filter(w=>w.status==="learning").length,known:Object.values(state.userWords).filter(w=>w.status==="known").length,texts:state.readTextIds.length,due:Object.values(state.userWords).filter(w=>isReviewDue(w)).length}),
   addWords(entries){ for(const entry of entries){ const key=String(entry.key||"").trim().toLowerCase(); if(!key || ["__proto__","constructor","prototype"].includes(key) || state.userWords[key]) continue; addWord(key,String(entry.translation||""),"learning",String(entry.example||""),{sentenceTranslation:entry.sentenceTranslation||localContextTranslation(entry.example||""),source:"dictionary"}); } },
   reviewWord(key,correct){recordReview(key,!!correct);},
